@@ -8,7 +8,7 @@ from pytorch_grad_cam import (
     GradCAM, FEM, HiResCAM, ScoreCAM, GradCAMPlusPlus,
     AblationCAM, XGradCAM, EigenCAM, EigenGradCAM,
     LayerCAM, FullGrad, GradCAMElementWise, KPCA_CAM, ShapleyCAM,
-    FinerCAM, SegEigenCAM
+    FinerCAM, SegEigenCAM, RISE
 )
 from pytorch_grad_cam import GuidedBackpropReLUModel
 from pytorch_grad_cam.utils.image import (
@@ -39,7 +39,7 @@ def get_args():
                             'scorecam', 'xgradcam', 'ablationcam',
                             'eigencam', 'eigengradcam', 'layercam',
                             'fullgrad', 'gradcamelementwise', 'kpcacam', 'shapleycam',
-                            'finercam', 'segeigencam'
+                            'finercam', 'segeigencam', 'rise'
                         ],
                         help='CAM method')
 
@@ -81,6 +81,7 @@ if __name__ == '__main__':
         'shapleycam': ShapleyCAM,
         'finercam': FinerCAM,
         'segeigencam': SegEigenCAM,
+        'rise': RISE
     }
 
     if args.device=='hpu':
