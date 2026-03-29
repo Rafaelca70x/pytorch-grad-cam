@@ -1,6 +1,6 @@
 import numpy as np
 import torch
-from skimage.transform import resize
+import torch.nn.functional as F
 from tqdm import tqdm
 from pytorch_grad_cam.base_cam import BaseCAM
 from pytorch_grad_cam.utils.image import scale_cam_image
@@ -34,18 +34,20 @@ class RISE(BaseCAM):
         self.p1 = 0.5
 
     def generate_masks(self, N, s, p1, input_size, savepath="masks.npy"):
-        cell_size = np.ceil(np.array(input_size) / s)
-        up_size = (s + 1) * cell_size
+        cell_size = np.ceil(np.array(input_size) / s).astype(int)
+        up_size = (int((s + 1) * cell_size[0]), int((s + 1) * cell_size[1]))
 
         grid = (np.random.rand(N, s, s) < p1).astype("float32")
-        masks = np.empty((N, *input_size))
+        grid_tensor = torch.from_numpy(grid).unsqueeze(1)  # (N, 1, s, s)
+        upsampled = F.interpolate(
+            grid_tensor, size=up_size, mode="bilinear", align_corners=False
+        ).squeeze(1).numpy()  # (N, H, W)
 
+        masks = np.empty((N, *input_size))
         for i in tqdm(range(N), desc="Generating masks"):
             x = np.random.randint(0, cell_size[0])
             y = np.random.randint(0, cell_size[1])
-            masks[i] = resize(
-                grid[i], up_size, order=1, mode="reflect", anti_aliasing=False
-            )[x: x + input_size[0], y: y + input_size[1]]
+            masks[i] = upsampled[i][x: x + input_size[0], y: y + input_size[1]]
 
         masks = masks.reshape(-1, 1, *input_size)
         np.save(savepath, masks)
